@@ -77,7 +77,7 @@ function decoLeaves(p) {
 }
 function decoDots(p) {
   let s = '';
-  for (let i = 0; i < 40; i++) { const x = (i * 197) % 1080, y = (i * 331) % 1920; s += `<circle cx="${x}" cy="${y}" r="${4 + (i % 4) * 3}" fill="${i % 3 ? p.leaf2 : p.acc}" opacity="0.35"/>`; }
+  for (let i = 0; i < 40; i++) { const x0 = 15 + (i * 197) % 85, x = i % 2 ? x0 : 1080 - x0, y = (i * 331) % 1920; s += `<circle cx="${x}" cy="${y}" r="${4 + (i % 4) * 3}" fill="${i % 3 ? p.leaf2 : p.acc}" opacity="0.35"/>`; }
   return s + `<circle cx="1000" cy="80" r="260" fill="${p.bg2}"/><circle cx="60" cy="1850" r="300" fill="${p.bg2}"/>`;
 }
 function decoGirih(p) {
@@ -131,6 +131,18 @@ body{margin:0;width:1080px;height:1920px;overflow:hidden;background:${p.bg};font
   await pg.goto('file://' + tmp);
   await pg.evaluate(() => document.fonts.ready);
   await pg.waitForTimeout(300);
+  // auto-fit: keep all content inside the frame (bottom margin 70px)
+  await pg.evaluate(() => {
+    const c = document.querySelector('.c');
+    const r = c.getBoundingClientRect();
+    const maxBottom = 1920 - 70;
+    if (r.bottom > maxBottom) {
+      const k = (maxBottom - r.top) / r.height;
+      c.style.transformOrigin = '50% 0';
+      c.style.transform = `scale(${k})`;
+    }
+  });
+  await pg.waitForTimeout(100);
   await pg.screenshot({ path: out, type: 'jpeg', quality: 85 });
   await b.close();
   fs.unlinkSync(tmp);
