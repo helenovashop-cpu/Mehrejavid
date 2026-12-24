@@ -86,11 +86,18 @@ function decoGirih(p) {
     s += `<g transform="translate(${x + 60} ${y + 60})" opacity="0.13" stroke="${p.acc}" fill="none" stroke-width="2"><rect x="-25" y="-25" width="50" height="50"/><rect x="-25" y="-25" width="50" height="50" transform="rotate(45)"/></g>`;
   return s + `<rect x="34" y="34" width="1012" height="1852" fill="none" stroke="${p.acc}" stroke-width="3"/><rect x="48" y="48" width="984" height="1824" fill="none" stroke="${p.acc}" stroke-width="1.5" opacity="0.6"/>`;
 }
-const DECOS = [decoLeaves, decoDots, decoGirih];
+function decoArches(p) { // nested mihrab arch framing the story + small stars in the margins
+  const arch = [0, 1, 2].map(k => { const l = 40 + k * 16, r = 1040 - k * 16, top = 60 + k * 16, sh = 470 + k * 8;
+    return `<path d="M${l} 1880 V${sh} Q${l} ${top + 150} 540 ${top} Q${r} ${top + 150} ${r} ${sh} V1880" fill="none" stroke="${p.acc}" stroke-width="${4 - k}" opacity="${0.6 - k * 0.17}"/>`; }).join('');
+  let stars = '';
+  for (let i = 0; i < 16; i++) { const x = i % 2 ? 20 : 1060, y = 560 + i * 80; stars += `<path d="M${x} ${y - 9} L${x + 3} ${y - 3} L${x + 9} ${y} L${x + 3} ${y + 3} L${x} ${y + 9} L${x - 3} ${y + 3} L${x - 9} ${y} L${x - 3} ${y - 3}Z" fill="${p.leaf2}" opacity="0.55"/>`; }
+  return `<circle cx="540" cy="360" r="420" fill="${p.bg2}" opacity="0.7"/>` + arch + `<rect x="40" y="1880" width="1000" height="4" fill="${p.acc}" opacity="0.6"/>` + stars;
+}
+const DECOS = [decoLeaves, decoDots, decoGirih, decoArches];
 
 function html(v) {
   const p = PALETTES[v % PALETTES.length];
-  const ill = ILLS[Math.floor(v / PALETTES.length) % ILLS.length];
+  const ill = ILLS[v % ILLS.length];
   const deco = DECOS[(v + Math.floor(v / 2)) % DECOS.length];
   const t = TEXTS[v % TEXTS.length];
   const cta = CTA[v % CTA.length];
@@ -126,7 +133,7 @@ body{margin:0;width:1080px;height:1920px;overflow:hidden;background:${p.bg};font
   const out = path.resolve(process.argv[3] || 'story.jpg');
   const tmp = path.join(KIT, `_story_${v}.html`);
   fs.writeFileSync(tmp, html(v));
-  const b = await chromium.launch();
+  const b = await chromium.launch(process.env.PW_EXE ? { executablePath: process.env.PW_EXE } : {});
   const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   await pg.goto('file://' + tmp);
   await pg.evaluate(() => document.fonts.ready);
