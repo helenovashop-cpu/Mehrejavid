@@ -22,6 +22,7 @@ Persian RTL, responsive, with light/dark themes.
 
 - Beneficiary (مددجو) case registration and follow-up
 - Accounting and donor tracking
+- Online donations through Tcart (تیکارت), with receipts and an admin report
 - OTP login and SMS notifications (Najva)
 - Admin panel
 - Runs on ordinary shared hosting (cPanel / LiteSpeed)
@@ -30,11 +31,12 @@ Persian RTL, responsive, with light/dark themes.
 
 - Frontend: HTML / CSS / JavaScript (`index.html`)
 - Backend: PHP + SQLite (`api.php`)
+- Online donations: `donate.html` (donor page), `donate.php` (Tcart gateway), `donations-admin.js` (admin report tab)
 
 ## Setup
 
 1. Upload the files to a PHP-enabled host.
-2. Copy `config.example.php` to `config.php` and fill in your settings (SMS key, optional payment merchant ID).
+2. Copy `config.example.php` to `config.php` and fill in your settings (SMS key, optional Tcart payment keys).
 3. Open the site. On first run an admin account is created: username `admin`, with the password from `config.php` or an auto-generated one saved in `data/INITIAL_ADMIN_PASSWORD.txt`. You must change it at first login; then delete that file.
 
 > No real beneficiary or donor data is included in this repository.

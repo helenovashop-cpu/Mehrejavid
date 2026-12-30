@@ -1,8 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Online donations now go through Tcart instead of ZarinPal: new donor page and printable receipt (`donate.html`), gateway backend with signed callbacks and server-side verification (`donate.php`), and an «پرداخت‌های آنلاین» tab in the admin panel (`donations-admin.js`). The ZarinPal code and the `donation_*` actions were removed from `api.php`
 - Docs: multi-charity setup guide (`docs/en/multi-charity-setup.md`)
-- Tests: online donation endpoints (amount/phone validation, public stats, gateway-callback failure and replay paths) in `tests/donation_test.php`; run in CI
+- Tests: online donations against a local stand-in for Tcart (validation, signatures, amount mismatch, booking exactly once, sandbox isolation, admin report) in `tests/donation_test.php`; run in CI
 - Tests: patient registration and SMS OTP verification, patient financial requests and admin profile edits (`tests/registration_test.php`); run in CI
 - Secrets moved to `config.php` (git-ignored); random initial admin password
 - Added MIT license, contributing guide, security policy

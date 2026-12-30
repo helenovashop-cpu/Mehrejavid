@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>همراهی با بیماران نیازمند | موسسه خیریه درمانی مهر جاوید</title>
+<meta name="description" content="کمک آنلاین به درمان بیماران نیازمند در موسسه خیریه درمانی مهر جاوید، همراه با رسید و کد پیگیری.">
+<meta name="theme-color" content="#E1EFE2">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mist:#E1EFE2; --paper:#FBFDFA; --field:#F3F8F3; --line:#CFDFD3;
+  --leaf:#5F8F76; --leaf-deep:#355A47; --ink:#24382E; --soft:#566B60;
+  --sand:#B9A273; --sand-pale:#EFE7D4; --clay:#9A4B3F; --clay-pale:#F8ECE8;
+  --ease:cubic-bezier(.22,.8,.3,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; min-height:100dvh; background:var(--mist); color:var(--ink); font:400 16px/1.8 Vazirmatn,Tahoma,sans-serif}
+button,input,textarea{font:inherit; color:inherit}
+:focus-visible{outline:3px solid var(--sand); outline-offset:3px}
+[hidden]{display:none!important}
+a{color:var(--leaf-deep)}
+
+.top{display:flex; justify-content:space-between; align-items:center; max-width:1120px; margin:0 auto; padding:20px 24px}
+.top b{font-weight:800; font-size:19px; color:var(--leaf-deep)}
+.top a{font-size:14px; text-decoration:none; padding:8px 0}
+.top a:hover{text-decoration:underline}
+.test{max-width:1072px; margin:0 auto 8px; padding:10px 18px; border-radius:16px; background:var(--sand-pale); font-size:14px}
+
+main{max-width:1120px; margin:0 auto; padding:8px 24px 64px; display:grid; grid-template-columns:1fr minmax(0,480px); gap:56px; align-items:start}
+
+/* --- the heart: fills as the amount grows --- */
+.stage{position:sticky; top:24px; padding-top:20px}
+.stage h1{font-weight:800; font-size:clamp(28px,4vw,44px); line-height:1.4; margin:0 0 10px; color:var(--leaf-deep); text-wrap:balance}
+.stage p{margin:0; max-width:44ch; color:var(--soft)}
+.heart{display:block; width:100%; max-width:520px; height:auto; margin:18px 0 0; overflow:visible}
+.heart .pulse{fill:none; stroke:var(--leaf); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:640; animation:draw 1.5s var(--ease) both}
+.heart .shell{fill:var(--paper); stroke:var(--leaf); stroke-width:4}
+.heart .level{transition:transform .9s var(--ease)}
+.heart .wave{animation:drift 7s linear infinite}
+.heart .wave.b{animation-duration:11s; animation-direction:reverse; opacity:.45}
+.heart .beat{transform-box:fill-box; transform-origin:center}
+.full .heart .beat{animation:beat 1.1s var(--ease) .5s 2}
+@keyframes draw{from{stroke-dashoffset:640}to{stroke-dashoffset:0}}
+@keyframes drift{to{transform:translateX(-200px)}}
+@keyframes beat{0%,60%,100%{transform:scale(1)}20%{transform:scale(1.06)}40%{transform:scale(.985)}}
+
+/* --- payment panel --- */
+.panel{background:var(--paper); border-radius:28px; padding:30px; animation:rise .7s var(--ease) both}
+@keyframes rise{from{opacity:0; transform:translateY(18px)}}
+.panel h2{font-size:20px; font-weight:700; margin:0 0 16px}
+fieldset{border:0; padding:0; margin:0}
+legend,label{font-weight:600; font-size:15px; padding:0; margin-bottom:8px; display:block}
+label small,.hint{font-weight:400; font-size:13.5px; color:var(--soft)}
+.chips{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+.chip{position:relative}
+.chip input{position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer}
+.chip span{display:block; text-align:center; padding:11px 4px; border-radius:16px; background:var(--field); font-weight:600; font-size:15px; transition:background .25s,color .25s}
+.chip input:hover+span{background:#E4EFE6}
+.chip input:checked+span{background:var(--leaf-deep); color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--sand); outline-offset:2px}
+.input{width:100%; border:1.5px solid var(--line); background:var(--field); border-radius:16px; padding:12px 16px; transition:border-color .2s,background .2s}
+.input:hover{border-color:#AFC8B7}
+.input:focus{border-color:var(--leaf); background:#fff; outline:3px solid rgba(95,143,118,.2); outline-offset:0}
+.input::placeholder{color:#6B7F74; opacity:1}
+.amount{position:relative; margin-top:12px}
+.amount .input{font-weight:700; font-size:22px; padding-left:76px}
+.amount i{position:absolute; left:18px; top:50%; transform:translateY(-50%); font-style:normal; color:var(--soft); font-size:14px; pointer-events:none}
+.words{min-height:26px; margin:6px 4px 0; font-size:14px; color:var(--soft)}
+.who{margin-top:20px; padding-top:20px; border-top:1.5px dashed var(--line); display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.who .wide{grid-column:1/-1}
+.err{margin:14px 0 0; padding:10px 14px; border-radius:14px; background:var(--clay-pale); color:var(--clay); font-size:14.5px; font-weight:500}
+.go{width:100%; border:0; border-radius:18px; background:var(--leaf-deep); color:#fff; font-weight:700; font-size:17px; padding:15px; margin-top:20px; cursor:pointer; transition:background .2s,transform .2s; text-align:center; text-decoration:none; display:block}
+.go:hover{background:#2A4939}
+.go:active{transform:scale(.985)}
+.go:disabled{background:#8FA699; cursor:not-allowed}
+.next{margin:16px 0 0; font-size:14px; color:var(--soft)}
+
+/* --- result --- */
+.quiet{background:none; border:1.5px solid var(--line); border-radius:16px; padding:10px 16px; cursor:pointer; font-weight:600; font-size:14.5px; text-decoration:none; color:var(--leaf-deep); flex:1; text-align:center}
+.quiet:hover{background:var(--field)}
+.row{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+.exact{background:var(--field); border-radius:20px; padding:18px; text-align:center; margin:16px 0 0}
+.exact strong{display:block; font-size:30px; font-weight:800; line-height:1.5; color:var(--leaf-deep)}
+dl{margin:18px 0 0}
+dl div{display:flex; justify-content:space-between; gap:18px; padding:11px 0; border-bottom:1.5px dashed var(--line)}
+dl div:last-child{border:0}
+dt{color:var(--soft); flex:none}
+dd{margin:0; font-weight:600; text-align:left; overflow-wrap:anywhere}
+.total dd{font-weight:800; font-size:20px; color:var(--leaf-deep)}
+.stamp{display:inline-block; margin-bottom:10px; padding:3px 14px; border-radius:99px; background:var(--mist); color:var(--leaf-deep); font-weight:700; font-size:14px}
+.org{display:none}
+
+@media (max-width:860px){
+  .top{padding:14px 18px}
+  main{grid-template-columns:minmax(0,1fr); gap:14px; padding:0 14px 40px}
+  .stage{position:static; padding:4px 6px 0}
+  .stage p{font-size:15px}
+  .heart{max-width:300px; margin:8px auto 0}
+  .panel{padding:22px 18px; border-radius:24px}
+  .test{margin:0 14px 8px}
+}
+@media (max-width:380px){.who{grid-template-columns:1fr}.chip span{font-size:14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+@media print{
+  @page{margin:18mm}
+  body{background:#fff}
+  .top,.stage,.row,.test,.next{display:none!important}
+  main{display:block; padding:0; max-width:150mm}
+  .panel{padding:0; animation:none; background:none; border-radius:0}
+  .org{display:block; font-weight:800; font-size:20px; margin-bottom:14px}
+}
+</style>
+</head>
+<body>
+<header class="top"><b>مهر جاوید</b><a href="./">بازگشت به سایت</a></header>
+<div class="test" id="test" hidden>درگاه در حالت آزمایشی است. پولی جابه‌جا نمی‌شود و رسیدها واقعی نیستند.</div>
+<main id="main">
+  <section class="stage">
+    <h1 id="title">کنار یک بیمار بایستید</h1>
+    <p id="lead">کمک شما به صندوق درمان بیماران نیازمند مهر جاوید می‌رسد. بعد از پرداخت، رسید و کد پیگیری می‌گیرید.</p>
+    <svg class="heart" viewBox="0 0 520 300" aria-hidden="true">
+      <defs><clipPath id="hc"><path d="M340 270C300 236 212 186 212 112 212 66 246 38 282 38 308 38 328 52 340 74 352 52 372 38 398 38 434 38 468 66 468 112 468 186 380 236 340 270Z"/></clipPath></defs>
+      <path class="pulse" d="M4 136H70L86 92 110 196 134 66 156 164 168 136H214"/>
+      <g class="beat">
+        <path class="shell" d="M340 270C300 236 212 186 212 112 212 66 246 38 282 38 308 38 328 52 340 74 352 52 372 38 398 38 434 38 468 66 468 112 468 186 380 236 340 270Z"/>
+        <g clip-path="url(#hc)"><g class="level" id="level">
+          <path class="wave b" fill="#B9A273" d="M200 0q50-16 100 0t100 0 100 0 100 0 100 0V300H200Z"/>
+          <path class="wave" fill="#B9A273" d="M200 6q50 16 100 0t100 0 100 0 100 0 100 0V300H200Z"/>
+        </g></g>
+        <path fill="none" stroke="#5F8F76" stroke-width="4" d="M340 270C300 236 212 186 212 112 212 66 246 38 282 38 308 38 328 52 340 74 352 52 372 38 398 38 434 38 468 66 468 112 468 186 380 236 340 270Z"/>
+      </g>
+    </svg>
+  </section>
+
+  <form class="panel" id="form" novalidate>
+    <fieldset>
+      <legend>چه مبلغی کمک می‌کنید؟</legend>
+      <div class="chips" id="chips"></div>
+      <div class="amount">
+        <input class="input num" id="amount" inputmode="numeric" autocomplete="off" aria-label="مبلغ دلخواه به تومان" aria-describedby="words"><i>تومان</i>
+      </div>
+      <div class="words" id="words" aria-live="polite"></div>
+    </fieldset>
+    <div class="who">
+      <div><label for="name">نام <small>(اختیاری)</small></label><input class="input" id="name" maxlength="80" autocomplete="name"></div>
+      <div><label for="phone">موبایل <small>(اختیاری)</small></label><input class="input num" id="phone" inputmode="tel" maxlength="11" autocomplete="tel" dir="ltr" style="text-align:right"></div>
+      <div class="wide"><label for="note">به نیتِ <small>(اختیاری)</small></label><input class="input" id="note" maxlength="200" placeholder="مثلاً شادی روح پدرم"></div>
+      <div class="wide hint">اگر نام را خالی بگذارید، کمک شما به نام «خیر ناشناس» ثبت می‌شود.</div>
+    </div>
+    <div class="err" id="err" role="alert" hidden></div>
+    <button class="go" id="go" type="submit" disabled>در حال آماده‌سازی</button>
+    <p class="next">به صفحهٔ پرداخت تیکارت می‌روید و مبلغ را کارت‌به‌کارت می‌کنید. تیکارت چند تومان به مبلغ اضافه می‌کند تا پرداخت شما شناخته شود؛ همان مبلغ دقیق را واریز کنید.</p>
+  </form>
+
+  <section class="panel" id="result" aria-live="polite" hidden></section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fa = n => Number(n).toLocaleString('fa-IR');
+  const latin = s => s.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const PRESETS = [[100000,'۱۰۰ هزار'],[200000,'۲۰۰ هزار'],[500000,'۵۰۰ هزار'],[1000000,'۱ میلیون'],[2000000,'۲ میلیون'],[5000000,'۵ میلیون']];
+  let csrf = '', limits = {min:10000, max:500000000}, ready = false, amount = 500000, timer = 0;
+
+  async function api(action, params = {}) {
+    const res = await fetch('donate.php', {method:'POST', body:new URLSearchParams({action, ...params})});
+    let data;
+    try { data = await res.json(); } catch { throw new Error('پاسخ سرور خوانا نبود. دوباره تلاش کنید.'); }
+    if (!data.ok) throw new Error(data.error || 'خطایی رخ داد.');
+    return data;
+  }
+
+  function words(n) {
+    const one = ['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه','ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+    const ten = ['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+    const hun = ['','صد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+    const three = x => [hun[Math.floor(x/100)], ...(x%100 < 20 ? [one[x%100]] : [ten[Math.floor(x%100/10)], one[x%10]])].filter(Boolean).join(' و ');
+    const out = [];
+    for (const [size, label] of [[1e9,'میلیارد'],[1e6,'میلیون'],[1e3,'هزار'],[1,'']]) {
+      const part = Math.floor(n/size) % 1000;
+      if (part) out.push((three(part) + ' ' + label).trim());
+    }
+    return out.join(' و ');
+  }
+
+  /** 0..1 → liquid height inside the heart (y 270 = empty, 38 = full). */
+  function fill(part) { $('level').style.transform = `translateY(${Math.round(262 - part * 246)}px)`; }
+
+  function showAmount(fromInput) {
+    if (!fromInput) $('amount').value = amount ? fa(amount) : '';
+    $('words').textContent = amount ? words(amount) + ' تومان' : '';
+    document.querySelectorAll('#chips input').forEach(i => { i.checked = Number(i.value) === amount; });
+    const lo = Math.log(10000), hi = Math.log(10000000);
+    fill(amount ? Math.min(.94, Math.max(.1, .1 + .84 * (Math.log(amount) - lo) / (hi - lo))) : .04);
+    if (ready) $('go').textContent = amount >= limits.min ? `پرداخت ${fa(amount)} تومان` : 'ادامه و پرداخت';
+  }
+
+  function fail(message) { $('err').textContent = message; $('err').hidden = !message; }
+
+  $('chips').innerHTML = PRESETS.map(([v, t]) => `<label class="chip" style="margin:0"><input type="radio" name="preset" value="${v}"><span>${t}</span></label>`).join('');
+  $('chips').addEventListener('change', e => { amount = Number(e.target.value); fail(''); showAmount(); });
+  $('amount').addEventListener('input', e => {
+    const digits = latin(e.target.value).replace(/\D/g, '').slice(0, 10);
+    amount = Number(digits);
+    e.target.value = digits ? fa(amount) : '';
+    fail('');
+    showAmount(true);
+  });
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!ready || $('go').disabled) return;
+    const phone = latin($('phone').value).replace(/\s/g, '');
+    if (amount < limits.min) { fail(`حداقل مبلغ ${fa(limits.min)} تومان است.`); $('amount').focus(); return; }
+    if (amount > limits.max) { fail(`حداکثر مبلغ هر پرداخت ${fa(limits.max)} تومان است.`); $('amount').focus(); return; }
+    if (phone && !/^09\d{9}$/.test(phone)) { fail('شماره موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود.'); $('phone').focus(); return; }
+    fail('');
+    $('go').disabled = true; $('go').textContent = 'در حال رفتن به صفحهٔ پرداخت';
+    try {
+      const data = await api('start', {csrf, amount, name:$('name').value, phone, note:$('note').value});
+      // Coming back with the browser's Back button lands on this payment, not on an empty form.
+      history.replaceState(null, '', '?r=' + data.token);
+      location.href = data.paymentUrl;
+    } catch (err) {
+      fail(err.message);
+      $('go').disabled = false; showAmount(true);
+    }
+  });
+
+  // ---- result / receipt ----
+  const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const when = iso => new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(iso));
+  function table(rows) {
+    const dl = node('dl');
+    rows.filter(r => r[1]).forEach(([k, v, cls]) => { const d = node('div', cls); d.append(node('dt', '', k), node('dd', 'num', v)); dl.append(d); });
+    return dl;
+  }
+  function button(text, fn) { const b = node('button', 'quiet', text); b.type = 'button'; b.onclick = () => fn(b); return b; }
+  function again(cls, text) { const a = node('a', cls, text); a.href = 'donate.html'; return a; }
+
+  function render(d) {
+    const box = $('result');
+    box.replaceChildren();
+    $('form').hidden = true; box.hidden = false;
+    $('test').hidden = !d.test;
+    const row = node('div', 'row');
+    if (d.status === 'paid') {
+      $('main').classList.add('full'); fill(1);
+      $('title').textContent = d.name ? `${d.name}، ممنونیم` : 'ممنونیم که همراه شدید';
+      $('lead').textContent = 'کمک شما به صندوق درمان بیماران نیازمند رسید. رسید را نگه دارید.';
+      document.title = 'رسید ' + (d.invoiceNo || 'آزمایشی') + ' | مهر جاوید';
+      box.append(node('div', 'org', 'موسسه خیریه درمانی مهر جاوید'), node('span', 'stamp', d.test ? 'پرداخت آزمایشی' : 'پرداخت تأیید شد'), node('h2', '', 'رسید کمک به بیماران نیازمند'),
+        table([['مبلغ پرداختی', fa(d.payable) + ' تومان', 'total'], ['پرداخت‌کننده', d.name || 'خیر ناشناس'], ['به نیتِ', d.note],
+          ['تاریخ', when(d.paidAt)], ['شماره فاکتور', d.invoiceNo], ['کد پیگیری تیکارت', d.trackingCode]]));
+      row.append(button('چاپ یا ذخیرهٔ PDF', () => print()),
+        button('کپی لینک رسید', async b => { try { await navigator.clipboard.writeText(location.href); b.textContent = 'لینک کپی شد'; } catch { b.textContent = 'کپی نشد؛ لینک را از بالای مرورگر بردارید'; } }));
+      box.append(row);
+      return true;
+    }
+    if (d.status === 'pending') {
+      fill(.5);
+      $('title').textContent = 'منتظر تأیید پرداخت';
+      $('lead').textContent = 'اگر واریز کرده‌اید، این صفحه خودش به‌روز می‌شود. لازم نیست دوباره پرداخت کنید.';
+      const exact = node('div', 'exact', 'مبلغ دقیق واریز');
+      exact.append(node('strong', 'num', fa(d.payable) + ' تومان'));
+      const pay = node('a', 'go', 'ادامه در صفحهٔ پرداخت'); pay.href = d.paymentUrl;
+      box.append(node('h2', '', 'هنوز واریزی شما را ندیده‌ایم'), exact, pay, table([['کد پیگیری تیکارت', d.trackingCode]]));
+      row.append(button('بررسی دوباره', () => load(true)));
+      box.append(row);
+      return false;
+    }
+    fill(.04);
+    const text = {
+      expired: ['مهلت پرداخت تمام شد', 'اگر واریز نکرده‌اید، دوباره شروع کنید. اگر واریز کرده‌اید، دوباره پرداخت نکنید و کد پیگیری زیر را به موسسه بدهید.'],
+      cancelled: ['پرداخت لغو شد', 'هر وقت خواستید می‌توانید دوباره شروع کنید.'],
+    }[d.status] || ['پرداخت شروع نشد', 'ارتباط با درگاه برقرار نشد و پولی جابه‌جا نشده است.'];
+    $('title').textContent = text[0]; $('lead').textContent = text[1];
+    box.append(node('h2', '', text[0]), table([['مبلغ', fa(d.amount) + ' تومان'], ['کد پیگیری تیکارت', d.trackingCode]]), again('go', 'شروع دوباره'));
+    return true;
+  }
+
+  // The gateway appends its own parameters to the return address, so pick our token by pattern.
+  const token = (location.search.match(/[?&]r=([0-9a-f]{32})(?![0-9a-f])/) || [])[1];
+  let tries = 0;
+  async function load(now) {
+    clearTimeout(timer);
+    if (now) tries = 0;
+    let done = false;
+    try { done = render((await api('status', {token})).donation); }
+    catch (err) {
+      if ($('result').hidden) {
+        $('form').hidden = true; $('result').hidden = false; fill(.04);
+        $('title').textContent = 'رسید باز نشد'; $('lead').textContent = err.message;
+        const row = node('div', 'row');
+        row.append(button('تلاش دوباره', () => load(true)), again('quiet', 'صفحهٔ کمک'));
+        $('result').replaceChildren(node('h2', '', err.message), row);
+        return;
+      }
+    }
+    tries++;
+    if (!done && tries < 200) timer = setTimeout(load, tries < 24 ? 5000 : 20000);
+  }
+
+  if (token) {
+    history.replaceState(null, '', '?r=' + token);
+    $('form').hidden = true; $('title').textContent = 'در حال بررسی پرداخت'; $('lead').textContent = 'چند لحظه صبر کنید.'; fill(.3);
+    load();
+  } else {
+    showAmount();
+    api('init').then(d => {
+      csrf = d.csrf; ready = d.ready; limits = {min:d.min, max:d.max};
+      $('test').hidden = !d.test;
+      if (!ready) { $('go').textContent = 'پرداخت آنلاین هنوز فعال نشده است'; return; }
+      $('go').disabled = false; showAmount();
+    }).catch(err => { fail(err.message); $('go').textContent = 'صفحه را دوباره باز کنید'; });
+  }
+  // Back button from the gateway may restore a frozen page.
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+})();
+</script>
+</body>
+</html>

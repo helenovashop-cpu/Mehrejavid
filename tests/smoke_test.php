@@ -50,9 +50,6 @@ check('bootstrap returns ok + csrf token', $c === 200 && ($r['ok'] ?? false) && 
 check('bootstrap starts as guest', ($r['role'] ?? '') === 'guest');
 $csrf = $r['csrf'] ?? '';
 
-[$c, $r] = call('donation_public_stats');
-check('public stats are readable by guests', $c === 200 && isset($r['totalRaised']));
-
 [$c, $r] = call('submission_list_all');
 check('submission_list_all rejects guests (401)', $c === 401 && !($r['ok'] ?? true));
 

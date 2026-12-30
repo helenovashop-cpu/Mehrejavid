@@ -29,12 +29,16 @@ Open `http://localhost:8000`. On first run an admin account is created:
 |---|---|
 | `najva_api_key` | Najva SMS API key (OTP login, notifications) |
 | `najva_sender_line` | Approved SMS sender line |
-| `zarinpal_merchant_id` | ZarinPal merchant ID (optional; enables online donations) |
+| `tcart_api_key` | Tcart API key (optional; enables online donations) |
+| `tcart_callback_secret` | Tcart signing secret, used to verify payment notifications |
+| `tcart_sandbox` | `true` uses Tcart's sandbox (no real money, nothing booked in accounting) |
+| `site_url` | Public address of the site folder; empty = detect from the request |
 | `admin_initial_password` | Initial admin password; leave empty to auto-generate |
 
 ## Architecture
 
 - `index.html` — the whole UI (HTML/CSS/JS), RTL, responsive, light/dark themes.
+- `donate.html`, `donate.php`, `donations-admin.js` — donor page, Tcart gateway and the admin report tab. They share the database, session and `config.php` with `api.php`.
 - `api.php` — one entry point; the client sends an `action` and the server dispatches it. Tables are created/migrated automatically on first request, using SQLite in `data/`.
 - Sessions with CSRF tokens (issued by the `bootstrap` action), rate limiting, an idle session timeout, an audit log, and password hashing with `password_hash`.
 
@@ -42,7 +46,7 @@ Open `http://localhost:8000`. On first run an admin account is created:
 
 | Role | Access |
 |---|---|
-| guest | public donation stats, registration, login |
+| guest | donor page, registration, login |
 | user | registers and tracks their own beneficiary cases, messages, notifications |
 | admin: `reviewer` | reviews and updates cases |
 | admin: `super_admin` | everything, including accounting, admin management, settings, backups |
@@ -56,7 +60,7 @@ All calls go through `api.php` with an `action`. Main groups:
 | Session / auth | `bootstrap`, `otp_request`, `otp_verify`, `user_register`, `user_login`, `user_logout`, `admin_login`, `admin_login_totp_verify`, `admin_logout`, `admin_change_password` |
 | Cases (submissions) | `submission_create`, `submission_update`, `submission_delete`, `submission_list_mine`, `submission_list_all`, `submission_search`, `submission_set_status`, `submission_set_priority`, `submission_timeline_get`, `submission_asset` |
 | Accounting | `accounting_transaction_*`, `accounting_category_*`, `accounting_bank_account_*`, `accounting_transfer_create`, `accounting_summary`, `budget_set`, `budget_vs_actual`, `financial_summary`, `financial_review` |
-| Donors & donations | `donor_create`, `donor_update`, `donor_list`, `donor_detail`, `donor_merge`, `donation_request_payment`, `donation_verify`, `donation_public_stats`, `payment_record`, `payment_list` |
+| Donors & donations | `donor_create`, `donor_update`, `donor_list`, `donor_detail`, `donor_merge`, `payment_record`, `payment_list` |
 | Accommodation | `accommodation_room_list`, `accommodation_assign_room`, `accommodation_checkout` |
 | Messaging | `message_send`, `message_list`, `notification_list`, `notification_mark_read` |
 | Administration | `admin_create`, `admin_list`, `admin_delete`, `admin_set_role`, `settings_get`, `settings_update`, `audit_log_list`, `admin_backup_download`, `dashboard_stats` |

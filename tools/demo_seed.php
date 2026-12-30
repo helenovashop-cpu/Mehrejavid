@@ -16,7 +16,7 @@ $port = (int) ($argv[1] ?? 8088);
 $tmp = sys_get_temp_dir() . '/mj_demo_' . bin2hex(random_bytes(4));
 mkdir($tmp, 0770, true);
 copy($root . '/api.php', $tmp . '/api.php');
-copy($root . '/index.html', $tmp . '/index.html');
+foreach (['index.html', 'donate.html', 'donate.php', 'donations-admin.js'] as $f) copy("$root/$f", "$tmp/$f");
 $pass = 'demo-Admin-12345';
 file_put_contents($tmp . '/config.php', "<?php return ['admin_initial_password' => " . var_export($pass, true) . "];\n");
 

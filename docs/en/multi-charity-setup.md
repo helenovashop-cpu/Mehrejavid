@@ -51,11 +51,14 @@ Iranian SMS providers do not allow free-text messages on a shared service line; 
 
 Suggested texts are in the comment above those constants in `api.php`. The status and donation templates use a single `%token20` slot (up to 20 characters, 8 spaces), which is why the app sends short status labels. Wait for approval before relying on a template; until then those SMS messages will fail (the app keeps working, errors go to the PHP error log). Put `najva_api_key` and `najva_sender_line` in `config.php`.
 
-## 5. Online donations (ZarinPal)
+## 5. Online donations (Tcart)
 
-1. Get a merchant ID from ZarinPal and set `zarinpal_merchant_id` in `config.php`.
-2. `ZARINPAL_SANDBOX` in `api.php` is `true` by default, which sends payments to ZarinPal's sandbox. Test the full flow, then set it to `false` to go live.
-3. Serve the site over HTTPS; the gateway redirects the donor back to your own domain.
+1. In the Tcart seller panel, open the store/API page and create a sandbox key. Put it in `tcart_api_key` in `config.php`, with `tcart_sandbox` set to `true`.
+2. Open `donate.html`, make a payment and mark it paid on Tcart's test page. It appears in the admin panel under «پرداخت‌های آنلاین», labelled as a test, and is not booked in accounting.
+3. To go live, replace the key with the real one, set `tcart_callback_secret` and change `tcart_sandbox` to `false`.
+4. Serve the site over HTTPS; Tcart only accepts public HTTPS return and callback addresses.
+
+A donation counts as paid only after `donate.php` has asked Tcart for the invoice and its number, order id and exact amount all match.
 
 ## 6. Before you go live
 

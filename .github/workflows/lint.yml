@@ -12,6 +12,7 @@ jobs:
       - name: PHP syntax check
         run: |
           php -l api.php
+          php -l donate.php
           php -l config.example.php
       - name: Check no secrets committed
         run: |
