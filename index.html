@@ -911,22 +911,6 @@ async function restoreSession(){
   const initialHash = location.hash.replace('#', '');
   const requestedView = HASH_VIEW_MAP[initialHash];
 
-  // ZarinPal redirected back here after a payment attempt — pick up the
-  // outcome from the query string (added by the server-side callback),
-  // then clean the URL so a page refresh doesn't re-show the same banner.
-  const donationParam = new URLSearchParams(location.search).get('donation');
-  if(donationParam === 'success' || donationParam === 'failed'){
-    state.donateResult = { status: donationParam, ref: new URLSearchParams(location.search).get('ref') || '' };
-    history.replaceState(null, '', location.pathname + location.hash);
-  }
-
-  if(requestedView === 'donate' || donationParam){
-    state.view = 'donate';
-    render();
-    loadDonatePublicStats();
-    return;
-  }
-
   if(data && data.role === 'admin'){
     if(requestedView === 'accounting'){
       state.view = 'accounting';
@@ -958,11 +942,6 @@ async function restoreSession(){
 const state = {
   view: 'userLogin', // Default view is now user login
   currentUser: null,
-  donatePublicStats: null,
-  donateAmount: 500000,
-  donateCustomAmount: '',
-  donateSubmitting: false,
-  donateResult: null, // {status:'success'|'failed', ref}
   submissions: [],
   loadingSubs: false,
   search: '',
@@ -2321,7 +2300,6 @@ function pageTitleFor(view){
     success: 'ثبت موفق',
     adminLogin: 'ورود مدیر',
     adminDashboard: 'پنل مدیریت',
-    donate: 'کمک مالی آنلاین',
   };
   return titles[view] || 'سامانه ثبت مددجویان';
 }
@@ -2330,7 +2308,7 @@ function pageTitleFor(view){
 const VIEW_HASH_MAP = {
   userLogin: 'login', userRegister: 'register', userDashboard: 'dashboard', public: 'apply',
   success: 'success', adminLogin: 'admin-login', adminDashboard: 'admin', accounting: 'accounting', donors: 'donors',
-  settings: 'settings', help: 'help', privacy: 'privacy', staffGuide: 'staff-guide', donate: 'donate',
+  settings: 'settings', help: 'help', privacy: 'privacy', staffGuide: 'staff-guide',
 };
 const HASH_VIEW_MAP = Object.fromEntries(Object.entries(VIEW_HASH_MAP).map(([k, v]) => [v, k]));
 let suppressHistoryPush = false;
@@ -2385,7 +2363,6 @@ async function verifyAndSetView(targetView){
     state.view = targetView;
   }
   render();
-  if(state.view === 'donate') loadDonatePublicStats();
 }
 
 window.addEventListener('popstate', ()=>{
@@ -2456,20 +2433,10 @@ function render(){
   else if(state.view === 'staffGuide') main.appendChild(renderStaffGuide());
   else if(state.view === 'help') main.appendChild(renderHelp());
   else if(state.view === 'privacy') main.appendChild(renderPrivacy());
-  else if(state.view === 'donate') main.appendChild(renderDonate());
 
   const footer = el(`<footer>© ${new Date().getFullYear()} موسسه خیریه درمانی مهر جاوید — اطلاعات شما محرمانه نگهداری می‌شود
-    ${!state.view.startsWith('admin') ? ` · <a href="#donate" id="footer-donate-link" style="color:inherit; text-decoration:underline; font-weight:700;">${ICONS.check} کمک مالی آنلاین</a> · <a href="#help" id="footer-help-link" style="color:inherit; text-decoration:underline;">درباره ما، سوالات متداول و تماس</a> · <a href="#privacy" id="footer-privacy-link" style="color:inherit; text-decoration:underline;">حریم خصوصی و شرایط استفاده</a>` : ''}
+    ${!state.view.startsWith('admin') ? ` · <a href="#help" id="footer-help-link" style="color:inherit; text-decoration:underline;">درباره ما، سوالات متداول و تماس</a> · <a href="#privacy" id="footer-privacy-link" style="color:inherit; text-decoration:underline;">حریم خصوصی و شرایط استفاده</a>` : ''}
   </footer>`);
-  const footerDonateLink = footer.querySelector('#footer-donate-link');
-  if(footerDonateLink){
-    footerDonateLink.addEventListener('click', (e)=>{
-      e.preventDefault();
-      state.view = 'donate';
-      render();
-      loadDonatePublicStats();
-    });
-  }
   const footerHelpLink = footer.querySelector('#footer-help-link');
   if(footerHelpLink){
     footerHelpLink.addEventListener('click', (e)=>{
@@ -2744,118 +2711,6 @@ function renderStaffGuide(){
   return wrap;
 }
 
-/** Fetches the aggregate, non-identifying transparency numbers shown on the
- *  public donation page. Safe to call for anyone, logged in or not. */
-async function loadDonatePublicStats(){
-  try{
-    state.donatePublicStats = await apiCall('donation_public_stats', {});
-  }catch(e){
-    state.donatePublicStats = null;
-  }
-  if(state.view === 'donate') render();
-}
-
-/** Public "کمک مالی آنلاین" page: financial-transparency totals + a form that
- *  starts a ZarinPal payment and redirects the browser to the gateway. No
- *  login is required, and donations here always go to the general fund. */
-function renderDonate(){
-  const stats = state.donatePublicStats;
-  const quickAmounts = [200000, 500000, 1000000, 5000000];
-  const result = state.donateResult;
-
-  const wrap = el(`<div class="admin-login-wrap" style="max-width:560px;">
-    ${result ? `
-    <div class="card" style="margin-bottom:16px; border:1.5px solid ${result.status === 'success' ? 'var(--success)' : 'var(--danger)'}; background:${result.status === 'success' ? 'var(--success-bg)' : 'rgba(192,57,43,0.08)'};">
-      ${result.status === 'success' ? `
-        <h3 style="margin-top:0; color:var(--success);">${ICONS.check} پرداخت با موفقیت انجام شد</h3>
-        <div style="font-size:13.5px;">از همراهی شما سپاسگزاریم. این کمک مالی ثبت شد و صرف درمان مددجویان موسسه خواهد شد.
-        ${result.ref ? `<br>کد پیگیری: <strong style="direction:ltr; display:inline-block;">${escapeHtml(result.ref)}</strong>` : ''}</div>
-      ` : `
-        <h3 style="margin-top:0; color:var(--danger);">پرداخت ناموفق بود</h3>
-        <div style="font-size:13.5px;">پرداخت شما تکمیل نشد یا توسط شما لغو شد. هیچ مبلغی از حساب شما کسر نشده است. می‌توانید دوباره تلاش کنید.</div>
-      `}
-      <button type="button" class="btn-outline" id="donate-result-close" style="margin-top:10px;">متوجه شدم</button>
-    </div>
-    ` : ''}
-
-    <div class="card admin-card">
-      <div class="admin-icon-circle">${ICONS.check}</div>
-      <h2>کمک مالی آنلاین</h2>
-      <div class="sub">کمک شما مستقیم صرف هزینه‌های درمانی مددجویان موسسه خیریه درمانی مهر جاوید می‌شود.</div>
-
-      ${stats ? `
-      <div class="acct-summary-grid" style="margin:16px 0;">
-        <div class="acct-summary-card"><div class="num" style="color:var(--success);">${formatToman(stats.totalRaised)}</div><div class="label">مجموع کمک‌های جمع‌آوری‌شده</div></div>
-        <div class="acct-summary-card"><div class="num" style="color:var(--primary-dark);">${formatToman(stats.totalAidDisbursed)}</div><div class="label">پرداختی به مددجویان</div></div>
-        <div class="acct-summary-card"><div class="num" style="font-size:17px;">${Number(stats.casesHelped).toLocaleString('fa-IR')}</div><div class="label">پرونده حمایت‌شده</div></div>
-        <div class="acct-summary-card"><div class="num" style="font-size:17px;">${Number(stats.donorCount).toLocaleString('fa-IR')}</div><div class="label">خیر همراه موسسه</div></div>
-      </div>
-      ` : `<div class="skeleton-block" style="height:70px; margin:16px 0;"></div>`}
-
-      <form id="donate-form">
-        <div class="field">
-          <label>مبلغ کمک (تومان)</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            ${quickAmounts.map(a => `<button type="button" class="btn-outline donate-amount-btn" data-amount="${a}" style="flex:1; min-width:100px; ${state.donateAmount === a && !state.donateCustomAmount ? 'background:var(--primary); color:#fff; border-color:var(--primary);' : ''}">${formatToman(a)}</button>`).join('')}
-          </div>
-          <input type="text" id="donate-custom-amount" inputmode="numeric" placeholder="مبلغ دلخواه (تومان)" value="${state.donateCustomAmount ? Number(state.donateCustomAmount).toLocaleString('en-US') : ''}">
-        </div>
-        <div class="field">
-          <label>نام <span class="hint">(اختیاری)</span></label>
-          <input type="text" id="donate-name" maxlength="120">
-        </div>
-        <div class="field">
-          <label>شماره موبایل <span class="hint">(برای ارسال رسید و پیگیری — اختیاری)</span></label>
-          <input type="text" id="donate-phone" inputmode="numeric" maxlength="11" placeholder="۰۹xxxxxxxxx">
-        </div>
-        <button type="submit" class="submit-btn" id="donate-submit-btn">${ICONS.check} پرداخت و کمک به موسسه</button>
-      </form>
-      <div style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-top:10px;">پرداخت از طریق درگاه امن زرین‌پال انجام می‌شود.</div>
-    </div>
-  </div>`);
-
-  const closeBtn = wrap.querySelector('#donate-result-close');
-  if(closeBtn) closeBtn.onclick = ()=>{ state.donateResult = null; render(); };
-
-  wrap.querySelectorAll('.donate-amount-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      state.donateAmount = parseInt(btn.dataset.amount, 10);
-      state.donateCustomAmount = '';
-      render();
-    });
-  });
-
-  const customInput = wrap.querySelector('#donate-custom-amount');
-  customInput.addEventListener('input', (e)=>{
-    const digits = e.target.value.replace(/[^\d]/g, '');
-    state.donateCustomAmount = digits;
-    e.target.value = digits ? Number(digits).toLocaleString('en-US') : '';
-  });
-
-  wrap.querySelector('#donate-phone').addEventListener('input', (e)=>{ e.target.value = e.target.value.replace(/[^0-9]/g, ''); });
-
-  wrap.querySelector('#donate-form').addEventListener('submit', async (e)=>{
-    e.preventDefault();
-    const amount = state.donateCustomAmount ? parseInt(state.donateCustomAmount, 10) : state.donateAmount;
-    if(!amount || amount < 10000){ showToast('حداقل مبلغ کمک آنلاین ۱۰٬۰۰۰ تومان است', 'danger'); return; }
-    const phone = wrap.querySelector('#donate-phone').value.trim();
-    if(phone && !/^0\d{10}$/.test(phone)){ showToast('شماره موبایل معتبر نیست', 'danger'); return; }
-    const name = wrap.querySelector('#donate-name').value.trim();
-    const btn = wrap.querySelector('#donate-submit-btn');
-    if(btn.disabled) return;
-    btn.disabled = true;
-    try{
-      const data = await apiCallCsrf('donation_request_payment', { amount, name, phone });
-      window.location.href = data.paymentUrl;
-    }catch(err){
-      btn.disabled = false;
-      showToast(err.message || 'خطا در اتصال به درگاه پرداخت', 'danger');
-    }
-  });
-
-  return wrap;
-}
-
 function renderUserLogin() {
   const smsMode = state.loginMode === 'sms';
   const wrap = el(`<div class="admin-login-wrap">
@@ -2908,19 +2763,10 @@ function renderUserLogin() {
       </form>
       `}
     </div>
-    <div style="text-align:center; margin-top:16px;">
-      <a href="#donate" id="go-donate-link" style="color:var(--primary); font-weight:700; text-decoration:underline; font-size:14px;">${ICONS.check} حامی مددجویان ما باشید — کمک مالی آنلاین</a>
-    </div>
   </div>`);
 
   wrap.querySelector('#mode-password').onclick = () => { state.loginMode = 'password'; state.otpSent = false; render(); };
   wrap.querySelector('#mode-sms').onclick = () => { state.loginMode = 'sms'; render(); };
-  wrap.querySelector('#go-donate-link').addEventListener('click', (e)=>{
-    e.preventDefault();
-    state.view = 'donate';
-    render();
-    loadDonatePublicStats();
-  });
 
   if(!smsMode){
     wrap.querySelector('#ul-register-btn').onclick = () => { state.view = 'userRegister'; state.regOtpSent = false; state.regPhoneVerified = ''; render(); };

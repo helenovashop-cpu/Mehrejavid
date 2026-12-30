@@ -32,10 +32,10 @@ These items still carry the original charity's name or data. Search for the text
 
 1. **Page metadata in `index.html`**: `<title>`, the `description` / `keywords` / `author` meta tags, the Open Graph and Twitter tags, the `canonical` link and the JSON-LD block near the top (it contains the organisation name and URL).
 2. **Logo**: the `LOGO_DATA_URL` constant in `index.html` is a base64 `data:` URL. Replace it with your own logo (keep it small, a few tens of KB).
-3. **Name and texts in `index.html`**: the header brand name, the page-title suffix, the footer, the logo `alt` text, the About page, the donation page sub-title, the donor/accounting report headings and the printed donation receipt (including its signature line) all contain the original charity's name as plain text. Replace it with your own and rewrite the About text to describe your activity.
+3. **Name and texts in `index.html`**: the header brand name, the page-title suffix, the footer, the logo `alt` text, the About page, the donor/accounting report headings and the printed donation receipt (including its signature line) all contain the original charity's name as plain text. Replace it with your own and rewrite the About text to describe your activity.
 4. **Seeded bank accounts in `api.php`**: on a brand-new database four accounts are created (search for the loop that inserts into `accounting_bank_accounts`). Replace the names before the first request, or rename them afterwards in the admin panel.
 5. **Default `org_name`** in `SETTINGS_DEFAULTS` in `api.php`.
-6. **SMS wording** in `api.php`: the thank-you message after an online donation contains the organisation name.
+6. **SMS wording** in `api.php`: the thank-you message after a donation contains the organisation name.
 
 Tip: after editing, run `grep -n "مهر جاوید" index.html api.php` and make sure nothing you did not intend to keep is left.
 
@@ -51,13 +51,7 @@ Iranian SMS providers do not allow free-text messages on a shared service line; 
 
 Suggested texts are in the comment above those constants in `api.php`. The status and donation templates use a single `%token20` slot (up to 20 characters, 8 spaces), which is why the app sends short status labels. Wait for approval before relying on a template; until then those SMS messages will fail (the app keeps working, errors go to the PHP error log). Put `najva_api_key` and `najva_sender_line` in `config.php`.
 
-## 5. Online donations (ZarinPal)
-
-1. Get a merchant ID from ZarinPal and set `zarinpal_merchant_id` in `config.php`.
-2. `ZARINPAL_SANDBOX` in `api.php` is `true` by default, which sends payments to ZarinPal's sandbox. Test the full flow, then set it to `false` to go live.
-3. Serve the site over HTTPS; the gateway redirects the donor back to your own domain.
-
-## 6. Before you go live
+## 5. Before you go live
 
 - Keep `config.php`, `data/` and any `*.sqlite` file out of version control and out of the web root's public listing (the app writes a deny-all `.htaccess` into `data/`, but also deny it in your server configuration).
 - Create a separate admin account per staff member (`admin_create`) and use `reviewer` for people who only need to review cases; enable two-factor authentication for every `super_admin`.
