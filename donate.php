@@ -97,11 +97,11 @@ function donateLog(string $message): void {
 function tcartCall(string $method, string $path, ?array $body = null): array {
   $cfg = donateConfig();
   if ($cfg['api_key'] === '') throw new GatewayException('کلید درگاه تنظیم نشده است.');
-  $ch = curl_init($cfg['base'] . ($cfg['sandbox'] ? '/api/sandbox/v1' : '/api/v1') . $path);
+  $url = $cfg['base'] . ($cfg['sandbox'] ? '/api/sandbox/v1' : '/api/v1') . $path;
   $headers = ['X-API-Key: ' . $cfg['api_key'], 'Accept: application/json'];
   $opts = [
     CURLOPT_RETURNTRANSFER => true, CURLOPT_CUSTOMREQUEST => $method,
-    CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 20,
+    CURLOPT_TIMEOUT => 20, CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
     CURLOPT_FOLLOWLOCATION => false, CURLOPT_SSL_VERIFYPEER => true,
   ];
   if ($body !== null) {
@@ -109,12 +109,29 @@ function tcartCall(string $method, string $path, ?array $body = null): array {
     $opts[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   }
   $opts[CURLOPT_HTTPHEADER] = $headers;
-  curl_setopt_array($ch, $opts);
-  $raw = curl_exec($ch);
-  $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  $err = curl_error($ch);
-  curl_close($ch);
+
+  // The host's DNS sometimes stalls. Retry only when no connection was ever made, so an invoice
+  // can never be created twice. The second try uses the last address that worked; the TLS
+  // certificate is still checked against the host name.
+  $host = (string) parse_url($cfg['base'], PHP_URL_HOST);
+  $port = parse_url($cfg['base'], PHP_URL_PORT) ?: (parse_url($cfg['base'], PHP_URL_SCHEME) === 'http' ? 80 : 443);
+  $ipFile = __DIR__ . '/data/tcart-address.txt';
+  $knownIp = is_file($ipFile) ? trim((string) @file_get_contents($ipFile)) : '';
+  foreach ([4, 4, 8] as $try => $wait) {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, $opts + [CURLOPT_CONNECTTIMEOUT => $wait]);
+    if ($try === 1 && filter_var($knownIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) curl_setopt($ch, CURLOPT_RESOLVE, ["$host:$port:$knownIp"]);
+    $raw = curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $connected = curl_getinfo($ch, CURLINFO_CONNECT_TIME) > 0;
+    $ip = (string) curl_getinfo($ch, CURLINFO_PRIMARY_IP);
+    $err = curl_error($ch);
+    curl_close($ch);
+    if ($raw !== false || $connected) break;
+    donateLog('try ' . ($try + 1) . ' did not connect: ' . $err);
+  }
   if ($raw === false) throw new GatewayException('اتصال به تیکارت برقرار نشد: ' . $err);
+  if ($ip !== '' && $ip !== $knownIp) @file_put_contents($ipFile, $ip, LOCK_EX);
   $data = json_decode((string) $raw, true);
   if ($code < 200 || $code >= 300 || !is_array($data) || ($data['ok'] ?? true) === false) {
     $why = is_array($data) && is_string($data['error'] ?? null) ? $data['error'] : 'پاسخ نامعتبر';
