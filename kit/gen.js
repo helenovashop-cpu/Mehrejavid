@@ -15,6 +15,7 @@ const PALETTES = [
   { name: 'navy-sand',  bg: '#1D2E4A', bg2: '#25395A', acc: '#E9C88B', accInk: '#1D2E4A', light: '#F4EFE6', leaf1: '#5C7AA6', leaf2: '#9DB3D3' },
   { name: 'forest',     bg: '#24432F', bg2: '#2D5139', acc: '#F2D06B', accInk: '#24432F', light: '#F3F5EC', leaf1: '#5E9A62', leaf2: '#A5C97A' },
   { name: 'plum',       bg: '#3B2A4A', bg2: '#47355A', acc: '#EBC97F', accInk: '#3B2A4A', light: '#F6F0F7', leaf1: '#7E6A9E', leaf2: '#B7A6D1' },
+  { name: 'terracotta', bg: '#6B3322', bg2: '#7C3F2C', acc: '#F3CB82', accInk: '#5A2A1B', light: '#FCF3E8', leaf1: '#B4694C', leaf2: '#DDA27F' },
 ];
 
 const TEXTS = [
